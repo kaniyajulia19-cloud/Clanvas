@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clanvas - Portal SMAN 1 Dramaga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --sky-700: #0369a1; --sky-600: #0284c7; --amber-400: #fbbf24; --amber-300: #fcd34d;
+        }
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f9ff; }
+        .view { display: none; }
+        .active-view { display: block; animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .form-container { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+        .main-tab-btn { transition: all 0.3s ease; }
+        .main-tab-btn.active { background-color: var(--sky-600); color: white; transform: translateY(-2px); box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3); }
+        .content-tab { display: none; }
+        .content-tab.active { display: block; animation: fadeIn 0.4s; }
+        .schedule-view-btn.active { background-color: var(--amber-400); color: var(--sky-700); }
+        .fixed-modal { position: fixed; inset: 0; background-color: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+        .fixed-modal.active { display: flex; animation: fadeInModal 0.3s ease-out; }
+        @keyframes fadeInModal { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .mood-emoji { transition: transform 0.2s; cursor: pointer; }
+        .mood-emoji:hover { transform: scale(1.2); }
+        .mood-emoji.selected { transform: scale(1.2); filter: drop-shadow(0 0 5px var(--amber-400)); }
+        .toggle-switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--sky-600); }
+        input:checked + .slider:before { transform: translateX(22px); }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="app" class="min-h-screen">
+
+        <!-- ===== HALAMAN AWAL (LANDING PAGE) ===== -->
+        <div id="landingView" class="view flex items-center justify-center min-h-screen bg-gradient-to-br from-sky-100 via-amber-50 to-sky-100 p-4">
+            <div class="text-center">
+                <div class="mb-6">
+                    
+                     <svg class="w-56 h-56 mx-auto" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                        <defs><linearGradient id="butterflyWingYellow" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#fef08a" /><stop offset="100%" stop-color="#facc15" /></linearGradient><filter id="bookShadow" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="4" dy="6" stdDeviation="8" flood-color="#075985" flood-opacity="0.2"/></filter></defs>
+                        <g filter="url(#bookShadow)"><path d="M 100 150 Q 30 180, 20 50 Q 90 40, 100 50 Z" fill="#fff"/><path d="M 100 150 Q 170 180, 180 50 Q 110 40, 100 50 Z" fill="#f9fafb"/><path d="M 100 50 C 105 145, 95 145, 100 50" fill="#e5e7eb"/><g transform="translate(35 55) rotate(-15)"><path d="M 0 0 Q 20 -20, 25 0 Q 10 15, 0 0" fill="url(#butterflyWingYellow)"/><path d="M 0 0 Q -20 -20, -25 0 Q -10 15, 0 0" fill="url(#butterflyWingYellow)"/><path d="M 0 0 Q 15 20, 0 22 Q -10 15, 0 0" fill="url(#butterflyWingYellow)"/><path d="M 0 0 Q -15 20, 0 22 Q 10 15, 0 0" fill="url(#butterflyWingYellow)"/><path d="M 0 -8 L 0 10" stroke="#ca8a04" stroke-width="1.5" stroke-linecap="round"/></g></g>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-700">Hello, Selamat Datang di</h1>
+                <h2 class="text-7xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-amber-400 my-2">Clanvas</h2>
+                <p class="max-w-xl mx-auto text-gray-600 mt-4">Aplikasi portal digital untuk <span class="font-bold">SMAN 1 Dramaga</span>. Memudahkan siswa dan siswi dalam satu genggaman.</p>
+                <div class="mt-10"><button id="goToLoginBtn" class="bg-sky-600 text-white font-semibold py-3 px-8 rounded-full shadow-lg hover:bg-sky-700 transition-transform transform hover:scale-105">Masuk / Daftar</button></div>
+            </div>
+        </div>
+        
+        <!-- ===== HALAMAN LOGIN & DAFTAR ===== -->
+        <div id="loginView" class="view flex items-center justify-center min-h-screen bg-gradient-to-br from-sky-100 to-amber-100 p-4">
+            <div class="w-full max-w-md">
+                <div class="bg-white/70 form-container p-8 rounded-2xl shadow-2xl">
+                    <h2 id="formTitle" class="text-3xl font-bold text-center text-sky-800 mb-2">Masuk Akun</h2>
+                    <p class="text-center text-gray-500 mb-6">Gunakan akun yang telah terdaftar.</p>
+                    <form id="authForm">
+                        <div class="mb-4"><label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label><input type="email" id="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-amber-400 focus:border-amber-400" placeholder="contoh: siswa@sekolah.id" required></div>
+                        <div class="mb-4"><label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password</label><input type="password" id="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-amber-400 focus:border-amber-400" placeholder="kata sandi" required></div>
+                        <div id="roleSelection" class="mb-6 hidden"><label class="block text-sm font-medium text-gray-700 mb-2">Daftar sebagai</label><div class="flex gap-4"><label class="flex-1"><input type="radio" name="role" value="Siswa" class="sr-only peer" checked><div class="p-3 text-center border rounded-lg cursor-pointer peer-checked:bg-sky-600 peer-checked:text-white peer-checked:font-bold">Siswa</div></label><label class="flex-1"><input type="radio" name="role" value="Admin" class="sr-only peer"><div class="p-3 text-center border rounded-lg cursor-pointer peer-checked:bg-sky-600 peer-checked:text-white peer-checked:font-bold">Admin</div></label></div></div>
+                        <button type="submit" id="authSubmitBtn" class="w-full bg-sky-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-sky-700 transition">Masuk</button>
+                    </form>
+                    <p class="text-center text-sm text-gray-600 mt-6"><span id="authToggleText">Belum punya akun?</span><button type="button" id="authToggleBtn" class="font-semibold text-amber-500 hover:underline">Daftar di sini</button></p>
+                </div>
+                <button id="backToLandingBtn" class="mt-4 text-gray-600 hover:text-black flex items-center gap-2 mx-auto"><i class="fas fa-arrow-left"></i> Kembali ke Awal</button>
+            </div>
+        </div>
+        
+        <div id="classSelectionView" class="view"></div>
+        <div id="adminDashboardView" class="view"></div>
+        <div id="studentDashboardView" class="view"></div>
+    </div>
+    
+    <!-- MODAL-MODAL -->
+    <div id="classModal" class="fixed-modal"><div class="bg-white rounded-lg shadow-xl w-full max-w-md p-6"><h3 id="classModalTitle" class="text-xl font-bold mb-4"></h3><form id="classForm"><input type="hidden" id="classId"><label for="className" class="block text-sm font-medium">Nama Kelas</label><input type="text" id="className" class="w-full mt-1 p-2 border rounded-md focus:ring-sky-400 focus:border-sky-400" placeholder="Contoh: 10 MIPA 1" required><div class="mt-4 flex justify-end gap-2"><button type="button" class="modal-close-btn bg-gray-200 py-2 px-4 rounded-md">Batal</button><button type="submit" class="bg-sky-600 text-white py-2 px-4 rounded-md">Simpan</button></div></form></div></div>
+    <div id="scheduleEditModal" class="fixed-modal"><div class="bg-white rounded-lg shadow-xl w-full max-w-4xl p-6 max-h-[90vh] flex flex-col"><h3 id="scheduleModalTitle" class="text-xl font-bold mb-4 text-center"></h3><div class="flex-grow overflow-y-auto pr-2 -mr-2"><div class="mb-6"><h4 class="font-bold text-lg mb-2 border-b pb-1">Jadwal Pelajaran</h4><div id="lessonScheduleFormContainer" class="space-y-2"></div><button type="button" id="addLessonBtn" class="mt-3 text-sm bg-blue-500 text-white py-1 px-3 rounded-md hover:bg-blue-600">+ Tambah Pelajaran</button></div><div class="mb-6"><h4 class="font-bold text-lg mb-2 border-b pb-1">Jadwal Piket</h4><div id="picketScheduleFormContainer" class="space-y-2"></div><button type="button" id="addPicketBtn" class="mt-3 text-sm bg-blue-500 text-white py-1 px-3 rounded-md hover:bg-blue-600">+ Tambah Hari Piket</button></div><div><h4 class="font-bold text-lg mb-2 border-b pb-1">Organigram & Wali Kelas</h4><div id="organigramFormContainer" class="space-y-3"></div></div></div><div class="mt-6 flex justify-end gap-2 border-t pt-4"><button type="button" class="modal-close-btn bg-gray-200 py-2 px-4 rounded-md">Tutup</button><button type="button" id="saveScheduleChangesBtn" class="bg-sky-600 text-white py-2 px-4 rounded-md">Simpan Semua Perubahan</button></div></div></div>
+    <div id="confirmModal" class="fixed-modal"><div class="bg-white rounded-lg shadow-xl w-full max-w-sm p-6 text-center"><h3 class="text-lg font-bold mb-2">Konfirmasi Tindakan</h3><p id="confirmText" class="text-gray-600 mb-6"></p><div class="flex justify-center gap-4"><button id="cancelDeleteBtn" class="bg-gray-200 py-2 px-6 rounded-md">Batal</button><button id="confirmDeleteBtn" class="bg-red-500 text-white py-2 px-6 rounded-md">Hapus</button></div></div></div>
+    <div id="reminderNotification" class="fixed top-5 right-5 z-50 w-full max-w-sm bg-white p-4 rounded-lg shadow-2xl border-l-4 border-amber-400 hidden transform transition-transform duration-300 translate-x-full"><div class="flex items-start"><div class="flex-shrink-0 pt-0.5"><i class="fas fa-bell text-amber-500 text-xl"></i></div><div class="ml-3 w-0 flex-1"><p class="text-sm font-medium text-gray-900">Pengingat Jadwal Hari Ini!</p><div id="reminderContent" class="mt-1 text-sm text-gray-600"></div></div><div class="ml-4 flex-shrink-0 flex"><button class="closeReminderBtn inline-flex text-gray-400 hover:text-gray-500"><i class="fas fa-times"></i></button></div></div></div>
+    
+    <div id="alertBox" class="fixed top-5 right-5 z-50 bg-red-500 text-white py-2 px-4 rounded-lg shadow-md hidden"><p id="alertText"></p></div>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // BAGIAN 1: DEKLARASI & FUNGSI UTAMA
+        let db = {}, currentUser = null, currentEditingClassId = null, isRegisterMode = false, classIdToDelete = null;
+        const views = { landing: document.getElementById('landingView'), login: document.getElementById('loginView'), classSelection: document.getElementById('classSelectionView'), studentDashboard: document.getElementById('studentDashboardView'), adminDashboard: document.getElementById('adminDashboardView') };
+        const modals = { class: document.getElementById('classModal'), schedule: document.getElementById('scheduleEditModal'), confirm: document.getElementById('confirmModal') };
+        const showView = (id) => { Object.values(views).forEach(v => v.classList.remove('active-view')); if(views[id]) views[id].classList.add('active-view'); };
+        const showModal = (id) => { if(modals[id]) modals[id].classList.add('active'); };
+        const closeModal = (id) => { if(modals[id]) modals[id].classList.remove('active'); };
+        const showAlert = (message, isError = true) => { const el = document.getElementById('alertBox'); el.querySelector('p').textContent = message; el.className = `fixed top-5 right-5 z-50 text-white py-2 px-4 rounded-lg shadow-md ${isError ? 'bg-red-500' : 'bg-green-500'}`; el.classList.remove('hidden'); setTimeout(() => el.classList.add('hidden'), 3000); };
+        const hashString = str => str.split('').reduce((hash, char) => ((hash << 5) - hash + char.charCodeAt(0)) | 0, 0).toString();
+
+        // BAGIAN 2: MANAJEMEN DATABASE
+        const saveDb = () => localStorage.setItem('clanvasDb', JSON.stringify(db));
+        const getInitialData = () => {
+            const defaultPassHash = hashString('123456');
+            return {
+                users: [ { id: 'user-admin', email: 'admin@sekolah.id', passwordHash: defaultPassHash, role: 'Admin' }, { id: 'user-siswa', email: 'siswa@sekolah.id', passwordHash: defaultPassHash, role: 'Siswa', selectedClassId: 'class-1', notificationsEnabled: false, moodJournal: [] } ],
+                classes: [{ id: 'class-1', name: '10 MIPA 1', lessons: [ { day: 'Senin', time: '07:00-08:30', subject: 'Matematika', teacher: 'Bu Dini' }, { day: 'Selasa', time: '10:15-11:45', subject: 'Bahasa Indonesia', teacher: 'Bu Rina' } ], picket: [{ day: 'Senin', members: ['Andi', 'Budi', 'Citra'] }], organigram: { waliKelas: 'Bapak Agus S.Pd.', ketuaMurid: 'Budi Santoso' } },{ id: 'class-2', name: '11 IPS 2', lessons: [], picket: [], organigram: {} }],
+                miniNotes: { quote: "Pendidikan adalah senjata paling ampuh yang bisa kamu gunakan untuk mengubah dunia.", announcement: "Jangan lupa, besok ada kerja bakti pukul 07:00." }
+            };
+        };
+        const loadDb = () => { const data = localStorage.getItem('clanvasDb'); db = data ? JSON.parse(data) : getInitialData(); db.users.forEach(u => { if(u.role === 'Siswa' && u.notificationsEnabled === undefined) u.notificationsEnabled = false; if(u.moodJournal === undefined) u.moodJournal = []; }); if(!db.miniNotes) db.miniNotes = getInitialData().miniNotes; saveDb(); };
+
+        // BAGIAN 3: AUTENTIKASI & ALUR APLIKASI
+        const routeUser = () => { if (!currentUser) return; const user = db.users.find(u => u.id === currentUser.id); if (currentUser.role === 'Admin') { renderAdminDashboard(); showView('adminDashboard'); } else { if (user && user.selectedClassId) { renderStudentDashboard(user.selectedClassId); showView('studentDashboard'); } else { renderClassSelection(); showView('classSelection'); } } };
+        const handleLogin = (email, pass) => { const user = db.users.find(u => u.email === email && u.passwordHash === hashString(pass)); if (user) { currentUser = { ...user }; sessionStorage.setItem('clanvasUser', JSON.stringify(currentUser)); routeUser(); } else { showAlert('Username atau password salah.'); } };
+        const handleRegister = (email, pass, role) => { if (db.users.some(u => u.email === email)) return showAlert('Email sudah terdaftar.'); db.users.push({ id: `user-${Date.now()}`, email, passwordHash: hashString(pass), role, selectedClassId: null, notificationsEnabled: false, moodJournal: [] }); saveDb(); showAlert('Pendaftaran berhasil! Silakan masuk.', false); toggleAuthMode(); };
+        const handleLogout = () => { currentUser = null; sessionStorage.removeItem('clanvasUser'); showView('landing'); };
+        const checkSession = () => { const user = sessionStorage.getItem('clanvasUser'); if (user) { currentUser = JSON.parse(user); routeUser(); } else { showView('landing'); } };
+        const toggleAuthMode = () => { const el = { form: document.getElementById('authForm'), title: document.getElementById('formTitle'), submitBtn: document.getElementById('authSubmitBtn'), toggleText: document.getElementById('authToggleText'), toggleBtn: document.getElementById('authToggleBtn'), roleSelection: document.getElementById('roleSelection') }; isRegisterMode = !isRegisterMode; el.form.reset(); el.title.textContent = isRegisterMode ? 'Daftar Akun Baru' : 'Masuk Akun'; el.submitBtn.textContent = isRegisterMode ? 'Daftar' : 'Masuk'; el.toggleText.textContent = isRegisterMode ? 'Sudah punya akun?' : 'Belum punya akun?'; el.toggleBtn.textContent = isRegisterMode ? 'Masuk di sini' : 'Daftar di sini'; el.roleSelection.classList.toggle('hidden', !isRegisterMode); };
+        
+        // BAGIAN 4: FUNGSI RENDER TAMPILAN
+        const renderStudentDashboard = (classId) => {
+            const cls = db.classes.find(c => c.id === classId); if (!cls) { handleLogout(); return; }
+            const date = new Date(), fullDate = date.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            views.studentDashboard.innerHTML = `
+                <div class="max-w-6xl mx-auto p-4 md:p-8">
+                    <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+                        <div><h2 class="text-3xl font-bold text-sky-800">Dasbor Siswa</h2><p class="text-gray-500 text-xl font-semibold">Kelas ${cls.name}</p><p class="text-sm text-gray-500 font-medium">${fullDate}</p></div>
+                        <div class="flex flex-col md:flex-row gap-4 items-start md:items-center">
+                            <div class="flex items-center gap-2 bg-white p-2 rounded-lg shadow-sm"><span class="font-semibold text-sm">Notifikasi Jadwal:</span><label class="toggle-switch"><input type="checkbox" class="notificationToggle" ${currentUser.notificationsEnabled ? 'checked' : ''}><span class="slider"></span></label></div>
+                            <div class="flex gap-2"><button class="changeClassBtn text-sm bg-white border border-amber-400 text-amber-600 font-semibold py-2 px-4 rounded-lg hover:bg-amber-50 transition">Ganti Kelas</button><button class="logoutBtn text-sm bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition">Logout</button></div>
+                        </div>
+                    </header>
+                    <div class="mb-6 grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-6" id="mainTabContainer">
+                        <button class="main-tab-btn p-4 bg-white rounded-lg shadow-md text-sky-700 font-semibold active" data-tab="jadwalPelajaran"><i class="fas fa-calendar-alt mr-2"></i>Jadwal Pelajaran</button>
+                        <button class="main-tab-btn p-4 bg-white rounded-lg shadow-md text-sky-700 font-semibold" data-tab="jadwalPiket"><i class="fas fa-broom mr-2"></i>Jadwal Piket</button>
+                        <button class="main-tab-btn p-4 bg-white rounded-lg shadow-md text-sky-700 font-semibold" data-tab="organigram"><i class="fas fa-users mr-2"></i>Organigram Kelas</button>
+                    </div>
+                    <div id="tabContentContainer">${renderTabContent(cls, 'jadwalPelajaran')}</div>
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                         <div class="bg-white p-4 rounded-lg shadow-md"><h3 class="font-bold text-lg mb-2 text-sky-800">Mini Notes</h3><div class="bg-amber-50 p-3 rounded-lg mb-2"><p class="text-sm font-semibold text-amber-800">Quote Hari Ini:</p><p class="text-sm text-gray-600 italic">"${db.miniNotes.quote}"</p></div><div class="bg-sky-50 p-3 rounded-lg"><p class="text-sm font-semibold text-sky-800">Info Singkat:</p><p class="text-sm text-gray-600">${db.miniNotes.announcement}</p></div></div>
+                         <div class="bg-white p-4 rounded-lg shadow-md"><h3 class="font-bold text-lg mb-3 text-sky-800">Jurnal Mood</h3><p class="text-sm text-center mb-3">Bagaimana perasaanmu hari ini?</p><div class="flex justify-around items-center" id="moodEmojiContainer">${['😄', '😊', '😐', '😔', '😠'].map(emoji => `<span class="text-3xl mood-emoji" data-mood="${emoji}">${emoji}</span>`).join('')}</div></div>
+                    </div>
+                </div>`;
+            updateMoodSelection();
+            if(currentUser.notificationsEnabled) showDailyReminders(cls);
+        };
+        const renderTabContent = (cls, activeTab) => {
+            const date = new Date(), todayName = date.toLocaleDateString('id-ID', { weekday: 'long' });
+            const allDays = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+            const todayLessons = (cls.lessons || []).filter(l => l.day === todayName).sort((a,b) => a.time.localeCompare(b.time));
+            const dayPicket = (cls.picket || []).find(p => p.day === todayName);
+            const org = cls.organigram || {};
+            let content = '';
+            if (activeTab === 'jadwalPelajaran') {
+                content = `<div class="content-tab active"><div class="flex gap-4 mb-4 bg-gray-200 p-1 rounded-lg"><button class="schedule-view-btn flex-1 py-2 px-4 rounded-md font-semibold active" data-view="today">Hari Ini</button><button class="schedule-view-btn flex-1 py-2 px-4 rounded-md font-semibold" data-view="weekly">Mingguan</button></div><div id="scheduleTodayContainer">${todayLessons.length ? todayLessons.map(l => `<div class="bg-white p-4 rounded-lg border border-gray-100 mb-3"><div class="flex justify-between items-center"><span class="font-bold text-lg text-sky-700">${l.subject}</span><span class="text-sm bg-amber-100 text-amber-800 font-semibold px-2 py-1 rounded-full">${l.time}</span></div><p class="text-gray-600 mt-1">${l.teacher}</p></div>`).join('') : `<div class="bg-white p-6 rounded-lg text-center text-gray-500">Tidak ada jadwal pelajaran hari ini.</div>`}</div><div id="scheduleWeeklyContainer" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">${allDays.map(day => `<div class="bg-white p-3 rounded-lg shadow-sm"><h4 class="font-bold text-center border-b pb-2 mb-2">${day}</h4>${(cls.lessons || []).filter(l => l.day === day).sort((a,b) => a.time.localeCompare(b.time)).map(l => `<div class="mb-1 text-sm"><p class="font-semibold text-gray-800">${l.subject}</p><p class="text-xs text-gray-500">${l.time} - ${l.teacher}</p></div>`).join('') || '<p class="text-xs text-center text-gray-400">Libur</p>'}</div>`).join('')}</div></div>`;
+            } else if (activeTab === 'jadwalPiket') {
+                content = `<div class="content-tab active"><div class="bg-white p-4 rounded-lg shadow-md mb-4"><h3 class="font-bold text-lg text-center text-sky-700">Piket Hari Ini (${todayName})</h3><div class="text-center text-gray-600 mt-2">${dayPicket && dayPicket.members.length > 0 ? dayPicket.members.join(', ') : 'Tidak ada piket hari ini.'}</div></div><div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">${allDays.map(day => `<div class="bg-white p-4 rounded-lg shadow-md"><h4 class="font-bold text-center border-b pb-2 mb-2">${day}</h4>${((cls.picket || []).find(p => p.day === day)?.members || []).map(m => `<li class="list-disc list-inside">${m}</li>`).join('') || '<p class="text-sm text-center text-gray-400">-</p>'}</div>`).join('')}</div></div>`;
+            } else if (activeTab === 'organigram') {
+                content = `<div class="content-tab active"><div class="bg-white p-6 rounded-xl shadow-md"><h3 class="text-2xl font-bold text-center mb-6">Struktur Organisasi Kelas</h3><div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 text-center"><div><p class="text-sm text-gray-500">Wali Kelas</p><p class="font-bold text-lg text-sky-600">${org.waliKelas || '-'}</p></div><div><p class="text-sm text-gray-500">Ketua Murid</p><p class="font-bold text-lg">${org.ketuaMurid || '-'}</p></div></div></div></div>`;
+            }
+            return content;
+        };
+        const renderAdminDashboard = () => { views.adminDashboard.innerHTML = `<div class="max-w-6xl mx-auto p-4 md:p-8"><header class="flex justify-between items-center mb-8"><h2 class="text-3xl font-bold text-sky-800">Dasbor Admin</h2><button class="logoutBtn bg-sky-600 text-white font-semibold py-2 px-4 rounded-lg hover:bg-sky-700 transition">Logout</button></header><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div><h3 class="text-xl font-semibold mb-2">Kelola Kelas</h3><div class="mb-4"><button id="addClassBtn" class="bg-amber-400 text-sky-800 font-bold py-2 px-5 rounded-lg hover:bg-amber-500 transition w-full"><i class="fas fa-plus mr-2"></i>Tambah Kelas Baru</button></div><div id="adminClassList" class="space-y-2 bg-white p-3 rounded-lg shadow-inner">${db.classes.map(cls => `<div class="p-3 border rounded-lg flex justify-between items-center"><p class="font-bold">${cls.name}</p><div><button data-class-id="${cls.id}" class="edit-schedule-btn bg-blue-500 text-white text-xs font-semibold py-1 px-2 rounded hover:bg-blue-600 transition mr-1">Kelola</button><button data-class-id="${cls.id}" data-class-name="${cls.name}" class="delete-class-btn bg-red-500 text-white text-xs font-semibold py-1 px-2 rounded hover:bg-red-600 transition">Hapus</button></div></div>`).join('')}</div></div><div class="bg-white p-4 rounded-lg shadow-md"><h3 class="text-xl font-semibold mb-2">Kelola Mini Notes</h3><div class="space-y-2"><label class="text-sm font-medium">Quote</label><textarea id="quoteInput" class="w-full border p-2 rounded-md h-20">${db.miniNotes.quote}</textarea><label class="text-sm font-medium">Info Singkat</label><textarea id="announcementInput" class="w-full border p-2 rounded-md h-24">${db.miniNotes.announcement}</textarea><button id="saveNotesBtn" class="w-full bg-sky-600 text-white font-bold py-2 rounded-lg hover:bg-sky-700 transition">Simpan Notes</button></div></div></div></div>`; };
+        const renderClassSelection = () => { views.classSelection.innerHTML = `<div class="max-w-4xl mx-auto p-4 md:p-8"><h2 class="text-3xl font-bold text-center mb-2">Pilih Kelasmu</h2><p class="text-center text-gray-500 mb-8">Pilih kelas untuk melihat jadwal.</p><div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">${db.classes.map(cls => `<button data-class-id="${cls.id}" class="class-select-btn p-6 bg-white rounded-xl shadow-md hover:shadow-lg hover:bg-sky-100 transition text-center font-bold text-lg">${cls.name}</button>`).join('')}</div><div class="text-center mt-8"><button class="logoutBtn text-sky-600 hover:underline">Logout</button></div></div>`; };
+        const renderScheduleEditor = (classId) => {
+            currentEditingClassId = classId; const cls = db.classes.find(c => c.id === classId); if (!cls) return;
+            document.getElementById('scheduleModalTitle').textContent = `Kelola Jadwal & Info: ${cls.name}`;
+            const dayOptions = (selected) => ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'].map(d => `<option value="${d}" ${d === selected ? 'selected' : ''}>${d}</option>`).join('');
+            document.getElementById('lessonScheduleFormContainer').innerHTML = (cls.lessons || []).map(l => `<div class="lesson-row grid grid-cols-1 md:grid-cols-8 gap-1 items-center"><select data-key="day" class="col-span-2 p-1 border rounded">${dayOptions(l.day)}</select><input data-key="time" value="${l.time||''}" class="col-span-2 p-1 border rounded" placeholder="Waktu (cth: 07:00-08:30)"><input data-key="subject" value="${l.subject||''}" class="col-span-2 p-1 border rounded" placeholder="Mata Pelajaran"><input data-key="teacher" value="${l.teacher||''}" class="col-span-1 p-1 border rounded" placeholder="Guru"><button class="remove-row-btn col-span-1 bg-red-200 hover:bg-red-300 text-red-800 p-1 rounded">X</button></div>`).join('');
+            document.getElementById('picketScheduleFormContainer').innerHTML = (cls.picket || []).map(p => `<div class="picket-row grid grid-cols-1 md:grid-cols-4 gap-2 items-center"><select data-key="day" class="p-2 border rounded">${dayOptions(p.day)}</select><input data-key="members" value="${(p.members||[]).join(', ')}" class="col-span-2 p-2 border rounded" placeholder="Anggota, pisahkan dengan koma"><button class="remove-row-btn col-span-1 bg-red-200 hover:bg-red-300 text-red-800 p-2 rounded">X</button></div>`).join('');
+            const org = cls.organigram || {}; document.getElementById('organigramFormContainer').innerHTML = `<input type="text" data-key="waliKelas" class="w-full p-2 border rounded" placeholder="Nama Wali Kelas" value="${org.waliKelas||''}"><input type="text" data-key="ketuaMurid" class="w-full p-2 border rounded" placeholder="Nama Ketua Murid" value="${org.ketuaMurid||''}">`;
+            showModal('schedule');
+        };
+        const updateMoodSelection = () => { const todayStr = new Date().toISOString().split('T')[0]; const todayMood = currentUser.moodJournal.find(m => m.date === todayStr); document.querySelectorAll('.mood-emoji').forEach(el => { el.classList.toggle('selected', todayMood && el.dataset.mood === todayMood.mood); }); };
+        const showDailyReminders = (cls) => { const reminderBox = document.getElementById('reminderNotification'), reminderContent = document.getElementById('reminderContent'), todayName = new Date().toLocaleDateString('id-ID', { weekday: 'long' }); const todayLessons = (cls.lessons || []).filter(l => l.day === todayName).sort((a,b) => a.time.localeCompare(b.time)); if (todayLessons.length > 0) { reminderContent.innerHTML = `<ul class="list-disc list-inside space-y-1">${todayLessons.map(l => `<li><strong>${l.subject}</strong> (${l.time})</li>`).join('')}</ul>`; reminderBox.classList.remove('hidden', 'translate-x-full'); }};
+        
+        // BAGIAN 5: EVENT LISTENERS
+        document.getElementById('goToLoginBtn').addEventListener('click', () => showView('login'));
+        document.getElementById('backToLandingBtn').addEventListener('click', () => showView('landing'));
+        document.getElementById('authToggleBtn').addEventListener('click', toggleAuthMode);
+        document.getElementById('authForm').addEventListener('submit', (e) => { e.preventDefault(); const email = document.getElementById('email').value, password = document.getElementById('password').value; if (isRegisterMode) { const role = document.querySelector('input[name="role"]:checked').value; handleRegister(email, password, role); } else { handleLogin(email, password); } });
+        document.getElementById('app').addEventListener('click', (e) => {
+            const target = e.target;
+            if (target.matches('.logoutBtn')) handleLogout();
+            if (target.matches('.changeClassBtn')) { const user = db.users.find(u=>u.id===currentUser.id); if(user){ user.selectedClassId = null; saveDb(); currentUser.selectedClassId = null; sessionStorage.setItem('clanvasUser', JSON.stringify(currentUser)); routeUser(); } }
+            if (target.matches('.schedule-view-btn')) { const parent = target.closest('.content-tab'); parent.querySelectorAll('.schedule-view-btn').forEach(b => b.classList.remove('active')); target.classList.add('active'); const view = target.dataset.view; parent.querySelector('#scheduleTodayContainer').style.display = view === 'today' ? 'block' : 'none'; parent.querySelector('#scheduleWeeklyContainer').style.display = view === 'weekly' ? 'grid' : 'none'; }
+            if (target.matches('#addClassBtn')) { document.getElementById('classForm').reset(); document.getElementById('classId').value = ''; document.getElementById('classModalTitle').textContent = 'Tambah Kelas Baru'; showModal('class'); }
+            if (target.matches('.delete-class-btn')) { classIdToDelete = target.dataset.classId; const className = target.dataset.className; document.getElementById('confirmText').textContent = `Apakah Anda yakin ingin menghapus kelas "${className}"? Tindakan ini tidak dapat diurungkan.`; showModal('confirm'); }
+            if (target.matches('.class-select-btn')) { const classId = target.dataset.classId; const userIndex = db.users.findIndex(u => u.id === currentUser.id); if (userIndex !== -1) { db.users[userIndex].selectedClassId = classId; saveDb(); currentUser.selectedClassId = classId; sessionStorage.setItem('clanvasUser', JSON.stringify(currentUser)); routeUser(); } }
+            if (target.matches('.main-tab-btn')) { document.querySelectorAll('.main-tab-btn').forEach(el => el.classList.remove('active')); target.classList.add('active'); const cls = db.classes.find(c => c.id === currentUser.selectedClassId); document.getElementById('tabContentContainer').innerHTML = renderTabContent(cls, target.dataset.tab); }
+            if (target.matches('.edit-schedule-btn')) { renderScheduleEditor(target.dataset.classId); }
+            if (target.matches('#saveNotesBtn')) { db.miniNotes.quote = document.getElementById('quoteInput').value; db.miniNotes.announcement = document.getElementById('announcementInput').value; saveDb(); showAlert('Mini Notes berhasil disimpan.', false); }
+            if (target.matches('.mood-emoji')) { const mood = target.dataset.mood, todayStr = new Date().toISOString().split('T')[0], user = db.users.find(u => u.id === currentUser.id), moodIndex = user.moodJournal.findIndex(m => m.date === todayStr); if(moodIndex > -1) user.moodJournal[moodIndex].mood = mood; else user.moodJournal.push({date: todayStr, mood}); saveDb(); currentUser.moodJournal = user.moodJournal; sessionStorage.setItem('clanvasUser', JSON.stringify(currentUser)); updateMoodSelection(); }
+            if (target.closest('.remove-row-btn')) { target.closest('.lesson-row, .picket-row').remove(); }
+            if (target.matches('.notificationToggle')) { const isEnabled = target.checked; const user = db.users.find(u => u.id === currentUser.id); if(user) { user.notificationsEnabled = isEnabled; currentUser.notificationsEnabled = isEnabled; saveDb(); sessionStorage.setItem('clanvasUser', JSON.stringify(currentUser)); showAlert(`Notifikasi jadwal ${isEnabled ? 'diaktifkan' : 'dimatikan'}.`, false); const reminderBox = document.getElementById('reminderNotification'); if(!isEnabled) { reminderBox.classList.add('translate-x-full'); setTimeout(() => reminderBox.classList.add('hidden'), 300); } else { const cls = db.classes.find(c => c.id === currentUser.selectedClassId); if(cls) showDailyReminders(cls); } } }
+            if (target.closest('.closeReminderBtn')) { const reminderBox = document.getElementById('reminderNotification'); reminderBox.classList.add('translate-x-full'); setTimeout(() => reminderBox.classList.add('hidden'), 300); }
+        });
+        document.querySelectorAll('.modal-close-btn').forEach(btn => btn.addEventListener('click', (e) => closeModal(e.target.closest('.fixed-modal').id.includes('class') ? 'class' : 'schedule')));
+        document.getElementById('classForm').addEventListener('submit', (e) => { e.preventDefault(); const id = document.getElementById('classId').value, name = document.getElementById('className').value; if(id) { const cls = db.classes.find(c => c.id === id); if(cls) cls.name = name; } else { db.classes.push({id: `class-${Date.now()}`, name, lessons: [], picket: [], organigram: {}}); } saveDb(); renderAdminDashboard(); closeModal('class'); });
+        document.getElementById('saveScheduleChangesBtn').addEventListener('click', () => { const cls = db.classes.find(c => c.id === currentEditingClassId); if(!cls) return; cls.lessons = [...document.querySelectorAll('#lessonScheduleFormContainer .lesson-row')].map(r => ({ day: r.querySelector('[data-key=day]').value, time: r.querySelector('[data-key=time]').value, subject: r.querySelector('[data-key=subject]').value, teacher: r.querySelector('[data-key=teacher]').value })); cls.picket = [...document.querySelectorAll('#picketScheduleFormContainer .picket-row')].map(r => ({ day: r.querySelector('[data-key=day]').value, members: r.querySelector('[data-key=members]').value.split(',').map(m=>m.trim()).filter(Boolean) })); cls.organigram = {}; document.querySelectorAll('#organigramFormContainer input').forEach(i => { cls.organigram[i.dataset.key] = i.value; }); saveDb(); closeModal('schedule'); showAlert('Jadwal berhasil diperbarui.', false); });
+        document.getElementById('addLessonBtn').addEventListener('click', () => { const container = document.getElementById('lessonScheduleFormContainer'); const dayOptions = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'].map(d=>`<option value="${d}">${d}</option>`).join(''); container.insertAdjacentHTML('beforeend', `<div class="lesson-row grid grid-cols-1 md:grid-cols-8 gap-1 items-center"><select data-key="day" class="col-span-2 p-1 border rounded">${dayOptions}</select><input data-key="time" class="col-span-2 p-1 border rounded" placeholder="Waktu"><input data-key="subject" class="col-span-2 p-1 border rounded" placeholder="Mapel"><input data-key="teacher" class="col-span-1 p-1 border rounded" placeholder="Guru"><button class="remove-row-btn col-span-1 bg-red-200 hover:bg-red-300 text-red-800 p-1 rounded">X</button></div>`); });
+        document.getElementById('addPicketBtn').addEventListener('click', () => { const container = document.getElementById('picketScheduleFormContainer'); const dayOptions = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'].map(d=>`<option value="${d}">${d}</option>`).join(''); container.insertAdjacentHTML('beforeend', `<div class="picket-row grid grid-cols-1 md:grid-cols-4 gap-2 items-center"><select data-key="day" class="p-2 border rounded">${dayOptions}</select><input data-key="members" class="col-span-2 p-2 border rounded" placeholder="Anggota, pisahkan koma"><button class="remove-row-btn col-span-1 bg-red-200 hover:bg-red-300 text-red-800 p-2 rounded">X</button></div>`); });
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => closeModal('confirm'));
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => { if (classIdToDelete) { db.classes = db.classes.filter(c => c.id !== classIdToDelete); saveDb(); renderAdminDashboard(); showAlert('Kelas berhasil dihapus.', false); classIdToDelete = null; } closeModal('confirm'); });
+
+        // BAGIAN 6: INISIALISASI APLIKASI
+        loadDb();
+        checkSession();
+    });
+    </script>
+</body>
+</html>
